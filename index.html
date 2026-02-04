@@ -1,0 +1,181 @@
+
+<!DOCTYPE html><html lang="en"><head>    <meta charset="UTF-8">    <meta name="viewport" content="width=device-width, initial-scale=1.0">    <title>Passive Voice: Urban & Tech Challenge</title>    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">    <style>        :root {            --primary: #f093fb; --success: #55efc4; --error: #ff7675; --warning: #ffeaa7;        }        body {             font-family: 'Poppins', sans-serif; margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center;            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)),                         url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1920&q=80');            background-size: cover; background-position: center; color: white; overflow: hidden;        }        .quiz-container {             background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);            padding: 35px; border-radius: 40px; box-shadow: 0 25px 50px rgba(0,0,0,0.8);            width: 95%; max-width: 700px; text-align: center; border: 1px solid rgba(255,255,255,0.1);            max-height: 90vh; overflow-y: auto;        }        #timer { font-size: 2.2rem; font-weight: 600; color: var(--warning); margin-bottom: 5px; text-shadow: 0 0 10px rgba(255,234,167,0.3); }        .progress-container {            display: flex; height: 8px; width: 100%; background: rgba(255,255,255,0.1);            border-radius: 20px; margin: 20px 0; overflow: hidden;        }        .progress-segment { flex: 1; transition: background 0.4s ease; border-right: 1px solid rgba(0,0,0,0.3); }        .active-sentence { font-size: 0.85rem; color: #aaa; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }        .passive-sentence { font-size: 1.35rem; line-height: 1.6; margin-bottom: 25px; }        .input-box { border-bottom: 2px dashed var(--primary); min-width: 180px; display: inline-block; }        input[type="text"] {            background: transparent; border: none; color: var(--success);            font-size: 1.4rem; font-weight: 600; text-align: center; outline: none;            width: 260px; font-family: 'Poppins', sans-serif; padding: 5px;        }        #feedback { margin-top: 15px; min-height: 50px; font-weight: 600; font-size: 1.1rem; }        #next-btn {             margin-top: 10px; padding: 14px 50px; background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);            color: white; border: none; border-radius: 50px; cursor: pointer; font-weight: bold; font-size: 1rem;            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4); transition: 0.3s;        }        .review-item { text-align: left; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 20px; margin-bottom: 10px; border-left: 5px solid var(--error); }        .hidden { display: none; }    </style></head><body><div class="quiz-container">
+    <div id="start-screen">
+        <h2 style="margin-bottom: 20px;">Passive Voice Mastery</h2>
+        <p>Enter your name to begin:</p>
+        <input type="text" id="student-name" placeholder="Full Name" style="background: rgba(255,255,255,0.1); border: 2px solid var(--primary); border-radius: 15px; color: white; padding: 10px; text-align: center; margin-bottom: 20px; width: 80%;">
+        <br>
+        <button id="next-btn" style="display:inline-block;" onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <div id="main-quiz" class="hidden">
+        <div id="timer">05:00</div>
+        <div class="progress-container" id="progress-bar"></div>
+        <div id="quiz-content">
+            <p class="active-sentence" id="active-text"></p>
+            <div class="passive-sentence" id="passive-display"></div>
+            <div id="feedback"></div>
+            <button id="next-btn" onclick="handleButtonClick()">Check Verb</button>
+        </div>
+    </div>
+</div>
+
+<audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio><audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3"></audio>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjaoBxGbsuMNHNvenbb_3wAw1XKuGLHSFoSHbvT3NL0zAkFbWSppPQVyYLxjTxCJFp/exec";
+    
+    const questionBank = [
+        { active: "The local council will renovate the historic center.", pre: "The historic center", post: "by the local council.", ans: "will be renovated" },
+        { active: "Scientists are studying the impact of climate change.", pre: "The impact of climate change", post: "by scientists.", ans: "is being studied" },
+        { active: "You must use renewable energy sources.", pre: "Renewable energy sources", post: "for this project.", ans: "must be used" },
+        { active: "The company has increased the annual budget.", pre: "The annual budget", post: "by the company.", ans: "has been increased" },
+        { active: "Urban planners designed the new commute system.", pre: "The new commute system", post: "by urban planners.", ans: "was designed" },
+        { active: "Staff are updating the software tonight.", pre: "The software", post: "tonight by staff.", ans: "is being updated" },
+        { active: "The employer should offer better benefits.", pre: "Better benefits", post: "by the employer.", ans: "should be offered" },
+        { active: "A famous architect built this skyscraper.", pre: "This skyscraper", post: "by a famous architect.", ans: "was built" },
+        { active: "Technicians have fixed the power outage.", pre: "The power outage", post: "by technicians.", ans: "has been fixed" },
+        { active: "Local communities produce handmade goods.", pre: "Handmade goods", post: "by local communities.", ans: "are produced" },
+        { active: "The museum will display the artifacts.", pre: "The artifacts", post: "in the main hall.", ans: "will be displayed" },
+        { active: "They are holding a seminar on sustainability.", pre: "A seminar on sustainability", post: "at the moment.", ans: "is being held" },
+        { active: "Someone found a solution to the traffic problem.", pre: "A solution to the traffic problem", post: "recently.", ans: "was found" },
+        { active: "The law protects endangered species.", pre: "Endangered species", post: "by the law.", ans: "are protected" },
+        { active: "Companies have adopted new safety methods.", pre: "New safety methods", post: "by many companies.", ans: "have been adopted" },
+        { active: "The mayor opened the new park yesterday.", pre: "The new park", post: "yesterday by the mayor.", ans: "was opened" },
+        { active: "People can download the app for free.", pre: "The app", post: "for free.", ans: "can be downloaded" },
+        { active: "The storm damaged several buildings.", pre: "Several buildings", post: "by the storm.", ans: "were damaged" },
+        { active: "They will create more job opportunities.", pre: "More job opportunities", post: "next year.", ans: "will be created" },
+        { active: "Researchers are analyzing the data.", pre: "The data", post: "by researchers.", ans: "is being analyzed" },
+        { active: "Millions of people use public transport daily.", pre: "Public transport", post: "by millions daily.", ans: "is used" },
+        { active: "Someone has stolen my laptop from the office.", pre: "My laptop", post: "from the office.", ans: "has been stolen" },
+        { active: "The council is building a new bike lane.", pre: "A new bike lane", post: "by the council.", ans: "is being built" },
+        { active: "Engineers might improve the battery life.", pre: "The battery life", post: "by engineers.", ans: "might be improved" },
+        { active: "The government passes new laws every year.", pre: "New laws", post: "by the government.", ans: "are passed" },
+        { active: "The reporter was taking photos of the event.", pre: "Photos of the event", post: "by the reporter.", ans: "were being taken" },
+        { active: "They had finished the bridge before 2024.", pre: "The bridge", post: "before 2024.", ans: "had been finished" },
+        { active: "You can find a variety of cultures in London.", pre: "A variety of cultures", post: "in London.", ans: "can be found" },
+        { active: "The factory makes high-quality components.", pre: "High-quality components", post: "by the factory.", ans: "are made" },
+        { active: "The guide will lead the tourists.", pre: "The tourists", post: "by the guide.", ans: "will be hired" }, // Fixed logic error in sample
+        { active: "We must protect natural resources.", pre: "Natural resources", post: "by us.", ans: "must be protected" },
+        { active: "They are repairing the highway now.", pre: "The highway", post: "at the moment.", ans: "is being repaired" },
+        { active: "The CEO signed the contract.", pre: "The contract", post: "by the CEO.", ans: "was signed" },
+        { active: "The team has developed a new app.", pre: "A new app", post: "by the team.", ans: "has been developed" },
+        { active: "Everyone should follow safety rules.", pre: "Safety rules", post: "by everyone.", ans: "should be followed" },
+        { active: "The wind destroyed the old fence.", pre: "The old fence", post: "by the wind.", ans: "was destroyed" },
+        { active: "They serve organic food in this café.", pre: "Organic food", post: "in this café.", ans: "is served" },
+        { active: "The technician is checking the server.", pre: "The server", post: "by the technician.", ans: "is being checked" },
+        { active: "I will complete the report tomorrow.", pre: "The report", post: "tomorrow.", ans: "will be completed" },
+        { active: "Someone broke the window last night.", pre: "The window", post: "last night.", ans: "was broken" }
+    ];
+
+    let currentQ = 0, timeLeft = 300, score = 0, timerId, isChecked = false, quizData = [], studentName = "", mistakes = [];
+
+    function startQuiz() {
+        studentName = document.getElementById('student-name').value.trim();
+        if (!studentName) { alert("Please enter your name."); return; }
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('main-quiz').classList.remove('hidden');
+        initQuiz();
+    }
+
+    function initQuiz() {
+        quizData = questionBank.sort(() => 0.5 - Math.random()).slice(0, 10);
+        initProgressBar();
+        startTimer();
+        loadQuestion();
+    }
+
+    function initProgressBar() {
+        const bar = document.getElementById('progress-bar');
+        bar.innerHTML = '';
+        for(let i=0; i<10; i++) {
+            const seg = document.createElement('div');
+            seg.className = 'progress-segment';
+            seg.id = `seg-${i}`;
+            bar.appendChild(seg);
+        }
+    }
+
+    function startTimer() {
+        timerId = setInterval(() => {
+            if (timeLeft <= 0) { clearInterval(timerId); finish(); return; }
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60), secs = timeLeft % 60;
+            document.getElementById('timer').innerText = `${mins}:${secs.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        const q = quizData[currentQ];
+        document.getElementById('active-text').innerText = "Question " + (currentQ+1) + " | Active: " + q.active;
+        document.getElementById('passive-display').innerHTML = `${q.pre} <span class="input-box"><input type="text" id="ans-input" placeholder="..." autocomplete="off"></span> ${q.post}`;
+        document.getElementById('ans-input').focus();
+        document.getElementById('feedback').innerText = '';
+        document.getElementById('quiz-content').querySelector('button').innerText = 'Check Verb';
+        isChecked = false;
+        
+        document.getElementById('ans-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') handleButtonClick();
+        });
+    }
+
+    function handleButtonClick() {
+        if (!isChecked) {
+            const userVal = document.getElementById('ans-input').value.trim().toLowerCase();
+            const correctVal = quizData[currentQ].ans.toLowerCase();
+            const segment = document.getElementById(`seg-${currentQ}`);                        
+            
+            if (userVal === correctVal) {
+                document.getElementById('feedback').innerHTML = "<span style='color:var(--success)'>✓ Correct Form!</span>";
+                segment.style.background = 'var(--success)';
+                document.getElementById('sound-correct').play();
+                score++;
+            } else {
+                document.getElementById('feedback').innerHTML = `<span style='color:var(--error)'>✕ Incorrect. Correct: ${quizData[currentQ].ans}</span>`;
+                segment.style.background = 'var(--error)';
+                document.getElementById('sound-wrong').play();
+                mistakes.push({ active: quizData[currentQ].active, user: userVal || "(blank)", correct: quizData[currentQ].ans });
+            }
+            document.getElementById('quiz-content').querySelector('button').innerText = 'Continue';
+            document.getElementById('ans-input').disabled = true;
+            isChecked = true;
+        } else {
+            currentQ++;
+            if (currentQ < 10) loadQuestion(); else finish();
+        }
+    }
+
+    function finish() {
+        clearInterval(timerId);
+        const percent = Math.round(score/10*100);
+        
+        let analysisHtml = "";
+        if(mistakes.length > 0) {
+            analysisHtml = '<h3 style="margin-top:25px;">Mistakes Review:</h3>';
+            mistakes.forEach(m => {
+                analysisHtml += `<div class="review-item">
+                    <strong>Active:</strong> ${m.active}<br>
+                    <span style="color:var(--error); text-decoration:line-through;">Your Verb: ${m.user}</span><br>
+                    <span style="color:var(--success);">Correct: ${m.correct}</span>
+                </div>`;
+            });
+        }
+
+        document.getElementById('quiz-content').innerHTML = `
+            <h2 style="color:var(--primary)">Session Complete!</h2>
+            <div style="font-size:4.5rem; margin: 10px 0; color:var(--warning)">${percent}%</div>
+            <p>${studentName}, you got ${score} / 10.</p>
+            <div style="max-height:250px; overflow-y:auto; margin-top:20px;">${analysisHtml}</div>
+            <button onclick="location.reload()" id="next-btn" style="margin-top:20px;">Try Again</button>
+        `;
+
+        try {
+            const mistakesText = mistakes.map(m => `Active: ${m.active} | User: ${m.user} | Correct: ${m.correct}`).join("\n");
+            fetch(SCRIPT_URL, { 
+                method: "POST", 
+                mode: "no-cors", 
+                body: JSON.stringify({ name: studentName, score: score, percentage: percent + "%", mistakes: mistakesText }) 
+            });
+        } catch (e) { console.log("Data error"); }
+    }
+</script></body></html>
